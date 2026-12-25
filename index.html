@@ -8,7 +8,7 @@
   <!-- Fuente oficial Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
@@ -50,7 +50,6 @@
       max-width: 440px;
       width: 100%;
       color: #ffffff;
-      font-family: 'Poppins', sans-serif;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(168, 85, 247, 0.25);
       position: relative;
       animation: modalFadeIn 0.22s ease-out;
@@ -194,6 +193,111 @@
       display: block;
     }
 
+    /* VISOR 3D FLOTANTE DE PREMIACIÓN (SHOWCASE DEL TROFEO) */
+    #trofeo-viewer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 10, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 10000002;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    #trofeo-viewer-container {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      height: 82vh;
+      max-height: 620px;
+      background: linear-gradient(145deg, rgba(20, 12, 38, 0.98), rgba(10, 6, 20, 0.98));
+      border: 1.5px solid rgba(192, 132, 252, 0.45);
+      border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 45px rgba(168, 85, 247, 0.35);
+      overflow: hidden;
+      display: flex;
+      animation: modalFadeIn 0.25s ease-out;
+    }
+    #trofeo-viewer-canvas-wrap {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      cursor: grab !important;
+    }
+    #trofeo-viewer-canvas-wrap:active {
+      cursor: grabbing !important;
+    }
+    #trofeo-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #trofeo-viewer-canvas-wrap canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+    #trofeo-viewer-card {
+      width: 340px;
+      background: rgba(16, 10, 30, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1.5px solid rgba(192, 132, 252, 0.3);
+      padding: 34px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #ffffff;
+      z-index: 10;
+      box-sizing: border-box;
+    }
+    #trofeo-viewer-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      transition: all 0.2s ease;
+    }
+    #trofeo-viewer-close:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+      transform: scale(1.08);
+    }
+    @media (max-width: 768px) {
+      #trofeo-viewer-container {
+        flex-direction: column;
+        height: 88vh;
+      }
+      #trofeo-viewer-card {
+        width: 100%;
+        height: auto;
+        padding: 20px 22px;
+        border-left: none;
+        border-top: 1.5px solid rgba(192, 132, 252, 0.3);
+      }
+    }
+
     /* GUÍA DE NAVEGACIÓN Y BOTONES EN PANTALLA (CON FLECHA MINIMIZADORA) */
     #nav-guide {
       position: fixed;
@@ -206,7 +310,6 @@
       border-radius: 16px;
       padding: 16px 14px;
       color: #ffffff;
-      font-family: 'Poppins', sans-serif;
       z-index: 9999999 !important;
       box-shadow: 0 12px 36px rgba(0,0,0,0.6);
       display: flex;
@@ -284,7 +387,6 @@
       justify-content: center;
       font-size: 15px;
       font-weight: 600;
-      font-family: 'Poppins', sans-serif;
       color: #f5f5fa;
       cursor: pointer !important;
       transition: all 0.1s ease;
@@ -339,7 +441,6 @@
       padding: 9px 12px;
       font-size: 11px;
       font-weight: 700;
-      font-family: 'Poppins', sans-serif;
       cursor: pointer !important;
       box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
       transition: all 0.2s ease;
@@ -757,6 +858,7 @@
       if (e.key === 'Escape') {
         cerrarModalVideo();
         cerrarModalObra();
+        cerrarModalTrofeo();
       }
     });
 
@@ -819,17 +921,34 @@
     }
 
     // =========================================================================
-    // DELIMITADOR PERIMETRAL DE SEGURIDAD
+    // DELIMITADOR PERIMETRAL DE SEGURIDAD (evita salir de la galería)
     // =========================================================================
     function esDentroDeLaGaleria(x, z) {
+      // Zona 1: Sala de los Trofeos (Obras 1 a 9)
       const enTrofeos = (x >= -10.1 && x <= 0.2 && z >= -25.2 && z <= -14.5);
+      // Zona 2: Pasillo Principal completo
       const enPasillo = (x >= -20.1 && x <= 20.1 && z >= -15.2 && z <= -4.8);
+      // Zona 3: Ala derecha y corredores en L (Obras 10 a 48)
       const enAlaDerecha = (x >= -0.2 && x <= 20.1 && z >= -5.2 && z <= 25.2);
       return (enTrofeos || enPasillo || enAlaDerecha);
     }
 
     // =========================================================================
-    // MAPA DE COLISIÓN GEOMÉTRICA (PISO Y MUROS)
+    // COLISIÓN CON LOS PEDESTALES DE LOS TROFEOS (para que no se atraviesen)
+    // =========================================================================
+    function colisionaConTrofeos(x, z) {
+      if (enLaNebulosa) return false;
+      // Trofeo 1.er Lugar (Oro): centro (-9.04, -14.96)
+      if (x >= -10.15 && x <= -7.95 && z >= -16.05 && z <= -13.85) return true;
+      // Trofeo 2.º Lugar (Plata): centro (-0.75, -15.58)
+      if (x >= -1.75 && x <= 0.25 && z >= -16.65 && z <= -14.50) return true;
+      // Trofeo 3.er Lugar (Bronce): centro (-8.66, -23.78)
+      if (x >= -9.60 && x <= -7.70 && z >= -24.85 && z <= -22.70) return true;
+      return false;
+    }
+
+    // =========================================================================
+    // COLISIÓN CON LAS PAREDES Y OBJETIVOS
     // =========================================================================
     function crearMapaColision(tris, opt) {
       opt = opt || {};
@@ -1070,6 +1189,7 @@
 
       var permitido = function (x, z) {
         if (!esDentroDeLaGaleria(x, z)) return false;
+        if (colisionaConTrofeos(x, z)) return false;
         var ix2 = Math.floor((x - minX) / CELDA), iz2 = Math.floor((z - minZ) / CELDA);
         if (ix2 < 0 || iz2 < 0 || ix2 >= W || iz2 >= H) return false;
         return cfg.alc[iz2 * W + ix2] === 1;
@@ -1093,7 +1213,6 @@
       return { activo: true, permitido: permitido, mover: mover, info: info };
     }
 
-    // SYSTEM NATIVO: Se ejecuta en cada fotograma DESPUÉS de movement-controls y ANTES de que Three.js dibuje
     AFRAME.registerSystem('colision-paredes', {
       init: function () {
         this.comp = null;
@@ -1114,7 +1233,7 @@
         this.inicio = { x: p.x, z: p.z };
         this.prev = new THREE.Vector3().copy(p);
         this.bueno = new THREE.Vector3().copy(p);
-        window.colisionEstado = 'esperando el modelo de la sala';
+        this.cuadros = 0;
 
         this.camEl = this.el.querySelector('a-camera') || this.el.querySelector('[camera]');
         if (this.camEl) {
@@ -1162,17 +1281,10 @@
           const ojoY = this.el.object3D.position.y || 2.05;
           this.mapa = crearMapaColision(tris, { ojoY: ojoY, inicio: this.inicio });
         } catch (err) {
-          console.warn('[Colisión] error al preparar las paredes:', err);
           this.mapa = { activo: false, motivo: String(err) };
         }
 
         this.listo = true;
-        if (this.mapa.activo) {
-          window.colisionEstado = 'activa';
-          window.colisionInfo = this.mapa.info;
-        } else {
-          window.colisionEstado = 'desactivada: ' + this.mapa.motivo;
-        }
         return true;
       },
 
@@ -1192,9 +1304,9 @@
           this.construir();
           if (!this.listo) {
             p.y = 2.05;
-            if (!esDentroDeLaGaleria(p.x, this.prev.z)) p.x = this.prev.x;
-            if (!esDentroDeLaGaleria(p.x, p.z)) p.z = this.prev.z;
-            if (!esDentroDeLaGaleria(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; }
+            if (!esDentroDeLaGaleria(p.x, this.prev.z) || colisionaConTrofeos(p.x, this.prev.z)) p.x = this.prev.x;
+            if (!esDentroDeLaGaleria(p.x, p.z) || colisionaConTrofeos(p.x, p.z)) p.z = this.prev.z;
+            if (!esDentroDeLaGaleria(p.x, p.z) || colisionaConTrofeos(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; }
             else { this.bueno.set(p.x, p.y, p.z); }
             this.prev.copy(p);
             return;
@@ -1208,9 +1320,9 @@
         if (Math.abs(dx) < 0.000001 && Math.abs(dz) < 0.000001) return;
 
         if (Math.sqrt(dx * dx + dz * dz) > 3.0) {
-          if (this.mapa && this.mapa.activo && this.mapa.permitido(p.x, p.z)) {
+          if (this.mapa && this.mapa.activo && this.mapa.permitido(p.x, p.z) && !colisionaConTrofeos(p.x, p.z)) {
             this.bueno.set(p.x, p.y, p.z);
-          } else if (esDentroDeLaGaleria(p.x, p.z)) {
+          } else if (esDentroDeLaGaleria(p.x, p.z) && !colisionaConTrofeos(p.x, p.z)) {
             this.bueno.set(p.x, p.y, p.z);
           } else {
             p.x = this.bueno.x;
@@ -1225,16 +1337,16 @@
           p.x = r.x;
           p.z = r.z;
 
-          if (this.mapa.permitido(p.x, p.z)) {
+          if (this.mapa.permitido(p.x, p.z) && !colisionaConTrofeos(p.x, p.z)) {
             this.bueno.set(p.x, p.y, p.z);
           } else {
             p.x = this.bueno.x;
             p.z = this.bueno.z;
           }
         } else {
-          if (!esDentroDeLaGaleria(p.x, this.prev.z)) p.x = this.prev.x;
-          if (!esDentroDeLaGaleria(p.x, p.z)) p.z = this.prev.z;
-          if (!esDentroDeLaGaleria(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; }
+          if (!esDentroDeLaGaleria(p.x, this.prev.z) || colisionaConTrofeos(p.x, this.prev.z)) p.x = this.prev.x;
+          if (!esDentroDeLaGaleria(p.x, p.z) || colisionaConTrofeos(p.x, p.z)) p.z = this.prev.z;
+          if (!esDentroDeLaGaleria(p.x, p.z) || colisionaConTrofeos(p.x, p.z)) { p.x = this.bueno.x; p.z = this.bueno.z; }
           else { this.bueno.set(p.x, p.y, p.z); }
         }
 
@@ -1243,6 +1355,219 @@
 
       tick: function () {
         this.corregir();
+      }
+    });
+
+    // =========================================================================
+    // VISOR 3D FLOTANTE DE PREMIACIÓN
+    // =========================================================================
+    let tScene, tCamera, tRenderer, tCurrentModel, tAnimId, tStageGroup;
+    let tIsDragging = false, tPrevX = 0;
+    const estiloEtiqueta = 'display: inline-block; align-self: flex-start; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; margin-bottom: 8px; ';
+
+    const DATOS_PREMIACION = {
+      gold: {
+        entityId: 'trofeo-primer-lugar',
+        badge: '★ PRIMER LUGAR (ORO)',
+        badgeStyle: 'background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4);',
+        artista: 'Nombre del Artista',
+        desc: 'Máximo galardón de la muestra trimestral Constelación de Creadores. Reconocimiento de honor a la excelencia artística, técnica y concepto plástico.'
+      },
+      silver: {
+        entityId: 'trofeo-segundo-lugar',
+        badge: '★ SEGUNDO LUGAR (PLATA)',
+        badgeStyle: 'background: rgba(226, 232, 240, 0.2); color: #f1f5f9; border: 1px solid rgba(226, 232, 240, 0.4);',
+        artista: 'Nombre del Artista',
+        desc: 'Distinción de plata de la muestra trimestral por su destacada propuesta artística, sensibilidad cromática y ejecución técnica.'
+      },
+      bronze: {
+        entityId: 'trofeo-tercer-lugar',
+        badge: '★ TERCER LUGAR (BRONCE)',
+        badgeStyle: 'background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4);',
+        artista: 'Nombre del Artista',
+        desc: 'Galardón de bronce de la muestra trimestral en reconocimiento a la originalidad creativa y valiosa participación.'
+      }
+    };
+
+    function abrirModalTrofeo(lugar) {
+      const data = DATOS_PREMIACION[lugar] || DATOS_PREMIACION.gold;
+
+      const badge = document.getElementById('trofeo-viewer-badge');
+      badge.textContent = data.badge;
+      badge.style.cssText = estiloEtiqueta + data.badgeStyle;
+      document.getElementById('trofeo-viewer-artist').textContent = data.artista;
+      document.getElementById('trofeo-viewer-desc').textContent = data.desc;
+
+      const overlay = document.getElementById('trofeo-viewer-overlay');
+      overlay.style.display = 'flex';
+      activarMovimiento(false);
+
+      const bgVideo = document.getElementById('trofeo-bg-video');
+      if (bgVideo) {
+        bgVideo.currentTime = 0;
+        bgVideo.play().catch(() => {});
+      }
+
+      const wrap = document.getElementById('trofeo-viewer-canvas-wrap');
+      if (!tRenderer) {
+        initThreeTrofeo(wrap);
+      } else {
+        setTimeout(() => {
+          tRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+          tCamera.aspect = wrap.clientWidth / wrap.clientHeight;
+          tCamera.updateProjectionMatrix();
+        }, 50);
+      }
+
+      mostrarModeloEnVisor(data.entityId);
+    }
+
+    function cerrarModalTrofeo() {
+      document.getElementById('trofeo-viewer-overlay').style.display = 'none';
+      activarMovimiento(true);
+      if (tAnimId) cancelAnimationFrame(tAnimId);
+      const bgVideo = document.getElementById('trofeo-bg-video');
+      if (bgVideo) bgVideo.pause();
+    }
+
+    function initThreeTrofeo(wrap) {
+      tScene = new THREE.Scene();
+      
+      tCamera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 50);
+      tCamera.position.set(0, 0.45, 3.8);
+      tCamera.lookAt(0, 0.25, 0);
+
+      tRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      tRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      tRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      tRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      tRenderer.toneMappingExposure = 1.0;
+      wrap.appendChild(tRenderer.domElement);
+
+      const amb = new THREE.AmbientLight(0xffffff, 1.25);
+      tScene.add(amb);
+      const dir1 = new THREE.DirectionalLight(0xffeedd, 2.2);
+      dir1.position.set(3, 5, 4);
+      tScene.add(dir1);
+      const rim = new THREE.DirectionalLight(0xa855f7, 2.5);
+      rim.position.set(-4, 3, -3);
+      tScene.add(rim);
+
+      tStageGroup = new THREE.Group();
+      
+      const stageGeo = new THREE.CylinderGeometry(1.5, 1.7, 0.22, 48);
+      const stageMat = new THREE.MeshStandardMaterial({
+        color: 0x1f1136,
+        roughness: 0.35,
+        metalness: 0.8
+      });
+      const stageMesh = new THREE.Mesh(stageGeo, stageMat);
+      stageMesh.position.y = -0.95;
+      tStageGroup.add(stageMesh);
+
+      const ringGeo = new THREE.RingGeometry(1.05, 1.48, 48);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xc084fc,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.55
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.y = -0.835;
+      tStageGroup.add(ringMesh);
+
+      tScene.add(tStageGroup);
+
+      wrap.addEventListener('mousedown', (e) => { tIsDragging = true; tPrevX = e.clientX; });
+      window.addEventListener('mouseup', () => { tIsDragging = false; });
+      wrap.addEventListener('mousemove', (e) => {
+        if (tIsDragging && tCurrentModel) {
+          tCurrentModel.rotation.y += (e.clientX - tPrevX) * 0.012;
+          tPrevX = e.clientX;
+        }
+      });
+      wrap.addEventListener('touchstart', (e) => { tIsDragging = true; tPrevX = e.touches[0].clientX; }, { passive: true });
+      window.addEventListener('touchend', () => { tIsDragging = false; });
+      wrap.addEventListener('touchmove', (e) => {
+        if (tIsDragging && tCurrentModel) {
+          tCurrentModel.rotation.y += (e.touches[0].clientX - tPrevX) * 0.012;
+          tPrevX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (wrap.clientWidth > 0 && tRenderer) {
+          tCamera.aspect = wrap.clientWidth / wrap.clientHeight;
+          tCamera.updateProjectionMatrix();
+          tRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        }
+      });
+    }
+
+    function mostrarModeloEnVisor(entityId) {
+      if (tCurrentModel) {
+        tScene.remove(tCurrentModel);
+        tCurrentModel = null;
+      }
+
+      const aframeEntity = document.getElementById(entityId);
+      if (!aframeEntity) return;
+
+      const mesh = aframeEntity.getObject3D('mesh');
+      if (!mesh) {
+        // El trofeo aún se está descargando: se muestra en cuanto termine
+        aframeEntity.addEventListener('model-loaded', () => {
+          if (document.getElementById('trofeo-viewer-overlay').style.display === 'flex') mostrarModeloEnVisor(entityId);
+        }, { once: true });
+      }
+      if (mesh) {
+        const copia = mesh.clone(true);
+
+        const box = new THREE.Box3().setFromObject(copia);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 2.15 / maxDim;
+        copia.scale.set(scale, scale, scale);
+
+        const newBox = new THREE.Box3().setFromObject(copia);
+        copia.position.x = -center.x * scale;
+        copia.position.y = -0.835 - (newBox.min.y);
+        copia.position.z = -center.z * scale;
+
+        // Gira sobre su propio centro
+        tCurrentModel = new THREE.Group();
+        tCurrentModel.add(copia);
+        tCurrentModel.rotation.y = Math.PI;   // empieza mostrando la placa de frente
+
+        tScene.add(tCurrentModel);
+        if (tAnimId) cancelAnimationFrame(tAnimId);
+        animarVisorTrofeo();
+      }
+    }
+
+    function animarVisorTrofeo() {
+      tAnimId = requestAnimationFrame(animarVisorTrofeo);
+      if (tCurrentModel && !tIsDragging) {
+        tCurrentModel.rotation.y += 0.008;
+      }
+      tRenderer.render(tScene, tCamera);
+    }
+
+    AFRAME.registerComponent('trofeo-premiacion', {
+      schema: { lugar: { type: 'string', default: 'gold' } },
+      init: function () {
+        const el = this.el;
+        const lugar = this.data.lugar;
+        const disparar = (e) => {
+          if (e) e.stopPropagation();
+          if (!clicValido(e)) return;
+          abrirModalTrofeo(lugar);
+        };
+        el.classList.add('clickable');
+        el.addEventListener('click', disparar);
       }
     });
 
@@ -1260,7 +1585,7 @@
     // - Para agregar una pregunta, copia un bloque completo { … }, y cámbialo.
     // - Para quitar una, borra su bloque completo.
     // Cada botón lleva "enlace" (una página) o "accion" (algo dentro de la galería):
-    //   recorrido, constelacion, whatsapp
+    //   recorrido, constelacion, whatsapp, oro, plata, bronce
     // =========================================================================
     const NEBU_SALUDO = `¡Hola! Soy Nebu y conozco cada rincón de esta galería. ¿En qué te ayudo?`;
 
@@ -1299,10 +1624,12 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
       },
       {
         pregunta: `¿Dónde están los ganadores?`,
-        respuesta: `Estás en la vista general de la galería. Cuando concluye un certamen, se inaugura la sala con las obras ganadoras y los trofeos de los tres primeros lugares.
-
-¿Te gustaría que tu obra esté en la próxima?`,
-        botones: [{ texto: `Postular mi obra`, enlace: `https://galerianebulosa.com/postulacion-y-registro-en-galeria-nebulosa/` }]
+        respuesta: `Los trofeos de los tres primeros lugares están en esta galería. Te llevo al que elijas; tócalo para conocer a su artista y verlo girar.`,
+        botones: [
+          { texto: `Primer lugar`, accion: `oro` },
+          { texto: `Segundo lugar`, accion: `plata` },
+          { texto: `Tercer lugar`, accion: `bronce` }
+        ]
       },
       {
         pregunta: `¿Los certificados son auténticos?`,
@@ -1611,7 +1938,10 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     const NEBU_ACCIONES = {
       recorrido: () => irAObra(obraActual < 0 ? 0 : obraActual),
       constelacion: () => abrirConstelacion(),
-      whatsapp: () => window.open(`https://wa.me/${WHATSAPP_GALERIA}?text=${encodeURIComponent('Hola, estoy visitando la galería 3D y tengo una pregunta: ')}`, '_blank', 'noopener')
+      whatsapp: () => window.open(`https://wa.me/${WHATSAPP_GALERIA}?text=${encodeURIComponent('Hola, estoy visitando la galería 3D y tengo una pregunta: ')}`, '_blank', 'noopener'),
+      oro: () => irATrofeo('trofeo-primer-lugar'),
+      plata: () => irATrofeo('trofeo-segundo-lugar'),
+      bronce: () => irATrofeo('trofeo-tercer-lugar')
     };
 
     function crearElemento(tipo, clase, texto) {
@@ -1677,6 +2007,22 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
         try { localStorage.setItem(clave, '1'); } catch (err) {}
         setTimeout(ocultarSaludoNebu, 8000);
       }, 3500);
+    }
+
+    // Lleva a la persona frente a la placa de un trofeo
+    function irATrofeo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let inmediato = false;
+      if (enLaNebulosa) { alternarNebulosa(); inmediato = true; }
+      const o = el.object3D;
+      const frente = new THREE.Vector3(0, 0, -1).applyQuaternion(o.quaternion);
+      const mapa = document.querySelector('#rig').components['colision-paredes'].mapa;
+      const ideal = innerWidth < innerHeight ? 3.6 : 3.7;
+      for (const d of [ideal, ideal + 0.3, ideal - 0.3, ideal + 0.7, ideal + 1.2]) {
+        const x = o.position.x + frente.x * d, z = o.position.z + frente.z * d;
+        if (mapa.permitido(x, z)) { viajarA({ x: x, z: z, giro: Math.atan2(frente.x, frente.z) }, inmediato); return; }
+      }
     }
 
     // =========================================================================
@@ -1880,7 +2226,6 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
       }, 'image/png');
     }
 
-    // COMPONENTE DE CLICS DE OBRAS (VINCULA CLIC A PLANOS Y CAJAS HIJAS)
     AFRAME.registerComponent('obra-interactiva', {
       schema: {
         titulo: { type: 'string', default: '' },
@@ -1909,7 +2254,6 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
       }
     });
 
-    // COMPONENTE DE VIDEO YOUTUBE
     AFRAME.registerComponent('pantalla-youtube', {
       schema: {
         videoId: { type: 'string', default: '4HOu4_57T1U' },
@@ -1995,7 +2339,6 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
       }
     });
 
-    // COMPONENTE DE LIENZO DE OBRA CON COLOR NATURAL Y SOPORTE CORS
     AFRAME.registerComponent('lienzo-obra', {
       schema: {
         titulo: { type: 'string', default: 'OBRA DISPONIBLE' },
@@ -2396,6 +2739,33 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </div>
   </div>
 
+  <!-- VISOR 3D FLOTANTE DE PREMIACIÓN -->
+  <div id="trofeo-viewer-overlay" onclick="if(event.target === this) cerrarModalTrofeo()">
+    <div id="trofeo-viewer-container">
+      <button id="trofeo-viewer-close" onclick="cerrarModalTrofeo()" title="Cerrar">✕</button>
+      
+      <div id="trofeo-viewer-canvas-wrap">
+        <video id="trofeo-bg-video" src="nebulosa.mp4" preload="none" loop muted playsinline></video>
+      </div>
+
+      <div id="trofeo-viewer-card">
+        <span id="trofeo-viewer-badge" style="display: inline-block; align-self: flex-start; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;">
+          ★ PRIMER LUGAR (ORO)
+        </span>
+        <h2 id="trofeo-viewer-artist" style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 4px 0; line-height: 1.2;">
+          Nombre del Artista
+        </h2>
+        <span style="font-size: 11px; font-weight: 600; color: #c084fc; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">
+          Constelación de Creadores
+        </span>
+        <p id="trofeo-viewer-desc" style="font-size: 12px; line-height: 1.6; color: #d8b4fe; margin: 0 0 16px 0;">
+          Máximo galardón de la muestra trimestral Constelación de Creadores. Reconocimiento de honor a la excelencia artística, técnica y concepto plástico.
+        </p>
+        <span style="font-size: 10px; color: #9c9cb8;">Arrastra para girar 360°</span>
+      </div>
+    </div>
+  </div>
+
   <!-- GUÍA DE NAVEGACIÓN Y BOTONES EN PANTALLA (CON FLECHITA MINIMIZADORA) -->
   <div id="nav-guide">
     <button id="btn-toggle-nav-guide" onclick="alternarNavGuide()" title="Minimizar / Mostrar panel de navegación">
@@ -2436,9 +2806,14 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     loading-screen="enabled: false;"
     cursor="rayOrigin: mouse;"
     raycaster="objects: .clickable;"
-    renderer="logarithmicDepthBuffer: true; colorManagement: true; physicallyCorrectLights: true; exposure: 1.25; toneMapping: ACESFilmic;">
+    renderer="logarithmicDepthBuffer: true; colorManagement: true; physicallyCorrectLights: true; exposure: 1.0; toneMapping: ACESFilmic;">
 
     <a-assets timeout="4000">
+      
+      <!-- MODELOS 3D DE LOS TROFEOS -->
+      <a-asset-item id="trofeo-oro" src="Trofeo del primer lugar.glb"></a-asset-item>
+      <a-asset-item id="trofeo-plata" src="Trofeo de estrella del segundo lugar.glb"></a-asset-item>
+      <a-asset-item id="trofeo-bronce" src="Trofeo de estrella del tercer lugar.glb"></a-asset-item>
       
       <video id="video-nebulosa" 
              src="nebulosa.mp4" 
@@ -2455,16 +2830,16 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     <a-videosphere src="#video-nebulosa" rotation="0 -90 0"></a-videosphere>
 
     <!-- ILUMINACIÓN AMBIENTAL DE LA SALA -->
-    <a-entity light="type: ambient; color: #f0f2fa; intensity: 1.1;"></a-entity>
-    <a-entity light="type: hemisphere; groundColor: #282835; color: #ffffff; intensity: 1.1;"></a-entity>
+    <a-entity light="type: ambient; color: #f0f2fa; intensity: 1.0;"></a-entity>
+    <a-entity light="type: hemisphere; groundColor: #282835; color: #ffffff; intensity: 1.0;"></a-entity>
 
     <!-- LUZ CENITAL DESDE LA CÚPULA -->
-    <a-entity light="type: directional; color: #ffffff; intensity: 1.4;" position="0 25 -16"></a-entity>
+    <a-entity light="type: directional; color: #ffffff; intensity: 1.2;" position="0 25 -16"></a-entity>
 
     <!-- CONOS DE LUZ CÁLIDA SOBRE LAS PAREDES -->
-    <a-entity light="type: spot; color: #fff1d6; intensity: 6.0; angle: 50; penumbra: 0.7; distance: 28;" position="-6 7.5 -16" rotation="-65 -90 0"></a-entity>
-    <a-entity light="type: spot; color: #fff1d6; intensity: 6.0; angle: 50; penumbra: 0.7; distance: 28;" position="6 7.5 -16" rotation="-65 90 0"></a-entity>
-    <a-entity light="type: spot; color: #fff1d6; intensity: 6.5; angle: 52; penumbra: 0.7; distance: 35;" position="0 8.0 -22" rotation="-55 0 0"></a-entity>
+    <a-entity light="type: spot; color: #fff1d6; intensity: 4.5; angle: 50; penumbra: 0.7; distance: 28;" position="-6 7.5 -16" rotation="-65 -90 0"></a-entity>
+    <a-entity light="type: spot; color: #fff1d6; intensity: 4.5; angle: 50; penumbra: 0.7; distance: 28;" position="6 7.5 -16" rotation="-65 90 0"></a-entity>
+    <a-entity light="type: spot; color: #fff1d6; intensity: 5.0; angle: 52; penumbra: 0.7; distance: 35;" position="0 8.0 -22" rotation="-55 0 0"></a-entity>
 
     <!-- MODELO 3D DE LA SALA -->
     <a-entity id="sala-nebulosa" enhancer cargador-sala recorrido-guiado position="0 0 0"></a-entity>
@@ -2473,9 +2848,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     <a-plane id="rotulo-exterior" position="-18.13 2.20 -4.89" rotation="0 0 0" width="3.6" height="0.9" rotulo-poppins></a-plane>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 1 - PARED IZQUIERDA (Obras 1 al 3 + Cuadro de Honor)        -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 1 - PARED IZQUIERDA (Obras 1 al 3 + Cuadro de Honor) -->
+    <!-- ========================================================= -->
 
     <!-- CUADRO DE HONOR -->
     <a-entity id="grupo-1-cuadro-honor"
@@ -2570,9 +2945,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     <!-- OBRA 8 -->
     <a-entity id="grupo-3-obra-8"
               obra-interactiva="titulo: Título de Obra 8; desc: Descripción de la pieza central de honor.; link: https://galerianebulosa.com/obras-destacadas/"
-              position="-4.94 2.00 -24.89" rotation="0 0 0">
-      <a-box width="3.2" height="2.2" depth="0.10" color="#0e0c18" material="roughness: 0.3; metalness: 0.2"></a-box>
-      <a-plane position="0 0 0.062" width="3.05" height="2.05"
+              position="-4.94 2.05 -24.89" rotation="0 0 0">
+      <a-box width="2.5" height="1.8" depth="0.08" color="#0e0c18" material="roughness: 0.3; metalness: 0.2"></a-box>
+      <a-plane position="0 0 0.052" width="2.35" height="1.65"
                lienzo-obra="titulo: OBRA 8; subtitulo: Espacio Principal; src: https://galerianebulosa.com/wp-content/uploads/2026/10/Burbuja-rota-El-despertar-del-fenix-con-menos-resolucion.png;">
       </a-plane>
     </a-entity>
@@ -2588,9 +2963,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 4 - PARED LATERAL DERECHA (Obras 10 al 16)                 -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 4 - PARED LATERAL DERECHA (Obras 10 al 16) -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 10 -->
     <a-entity id="grupo-4-obra-10"
@@ -2663,9 +3038,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 5 - PARED PERPENDICULAR DERECHA (Obras 17 al 30)           -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 5 - PARED PERPENDICULAR DERECHA (Obras 17 al 30) -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 17 -->
     <a-entity id="grupo-5-obra-17"
@@ -2808,9 +3183,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 6 - MURO DE CIERRE PERPENDICULAR (Obras 31 al 33)          -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 6 - MURO DE CIERRE PERPENDICULAR (Obras 31 al 33) -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 31 -->
     <a-entity id="grupo-6-obra-31"
@@ -2843,9 +3218,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 7 - PAREDES EN "L" (Obras 34 al 48)                        -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 7 - PAREDES EN "L" (Obras 34 al 48)        -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 34 -->
     <a-entity id="grupo-7-obra-34"
@@ -2998,9 +3373,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 8 - PARED PRINCIPAL DEL PASILLO (Obras 49 al 58)           -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 8 - PARED PRINCIPAL DEL PASILLO (Obras 49 al 58) -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 49 -->
     <a-entity id="grupo-8-obra-49"
@@ -3103,9 +3478,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: GRUPO 9 - PARED TESTERA DEL PASILLO (Obras 59 al 61)             -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: GRUPO 9 - PARED TESTERA DEL PASILLO (Obras 59 al 61) -->
+    <!-- ========================================================= -->
 
     <!-- OBRA 59 -->
     <a-entity id="grupo-9-obra-59"
@@ -3138,9 +3513,9 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
     </a-entity>
 
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN: PANTALLA DE VIDEO DE PRESENTACIÓN (YouTube)                      -->
-    <!-- ========================================================================= -->
+    <!-- ========================================================= -->
+    <!-- SECCIÓN: PANTALLA DE VIDEO DE PRESENTACIÓN (YouTube)      -->
+    <!-- ========================================================= -->
     <a-entity id="pantalla-video-presentacion"
               position="-19.66 2.02 -10.20" rotation="0 90 0">
       <a-box width="3.90" height="2.30" depth="0.09" color="#0f0c18" material="roughness: 0.3; metalness: 0.6"></a-box>
@@ -3152,8 +3527,49 @@ Después puedes verla en la nebulosa y descargar un recuerdo.`,
 
 
     <!-- ========================================================================= -->
-    <!-- CÁMARA CON FRENO ABSOLUTO EN ESCRITORIO Y CELULAR                         -->
+    <!-- TROFEOS DE LOS GANADORES EN LA SALA                                       -->
     <!-- ========================================================================= -->
+
+    <!-- TROFEO 1.ER LUGAR (ORO) -->
+    <a-entity id="trofeo-primer-lugar"
+              class="clickable"
+              gltf-model="#trofeo-oro"
+              trofeo-premiacion="lugar: gold"
+              position="-9.04 1.21 -14.96"
+              rotation="0 -90 0"
+              scale="0.65 0.65 0.65">
+      <a-entity light="type: point; color: #fff8e7; intensity: 1.6; distance: 2.2; decay: 1.5;" position="0 1.15 0.15"></a-entity>
+      <a-box class="clickable" trofeo-premiacion="lugar: gold" position="0 0.9 0" width="1.6" height="2.2" depth="1.6" material="opacity: 0; transparent: true"></a-box>
+    </a-entity>
+
+    <!-- TROFEO 2.º LUGAR (PLATA) -->
+    <a-entity id="trofeo-segundo-lugar"
+              class="clickable"
+              gltf-model="#trofeo-plata"
+              trofeo-premiacion="lugar: silver"
+              position="-0.75 1.14 -15.58"
+              rotation="0 90 0"
+              scale="0.60 0.60 0.60">
+      <a-entity light="type: point; color: #ffffff; intensity: 1.6; distance: 2.2; decay: 1.5;" position="0 1.15 0.15"></a-entity>
+      <a-box class="clickable" trofeo-premiacion="lugar: silver" position="0 0.9 0" width="1.6" height="2.2" depth="1.6" material="opacity: 0; transparent: true"></a-box>
+    </a-entity>
+
+    <!-- TROFEO 3.ER LUGAR (BRONCE) -->
+    <a-entity id="trofeo-tercer-lugar"
+              class="clickable"
+              gltf-model="#trofeo-bronce"
+              trofeo-premiacion="lugar: bronze"
+              position="-8.660 0.964 -23.781"
+              rotation="0.000 -170.000 0.000"
+              scale="0.410 0.410 0.550">
+      <a-entity light="type: point; color: #ffe8cc; intensity: 1.6; distance: 2.2; decay: 1.5;" position="0 1.15 0.15"></a-entity>
+      <a-box class="clickable" trofeo-premiacion="lugar: bronze" position="0 0.9 0" width="1.6" height="2.2" depth="1.6" material="opacity: 0; transparent: true"></a-box>
+    </a-entity>
+
+
+    <!-- ========================================================= -->
+    <!-- CÁMARA CON FRENO CONTRA PAREDES Y TROFEOS                  -->
+    <!-- ========================================================= -->
     <a-entity id="rig" 
               colision-paredes
               movement-controls="controls: keyboard; speed: 0.35; constrainToNavMesh: false;" 
